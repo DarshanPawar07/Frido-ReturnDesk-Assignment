@@ -98,26 +98,94 @@ type PostgresError = {
   constraint?: string;
 };
 
+type ErrorCandidate = {
+  code?: unknown;
+  constraint?: unknown;
+  cause?: unknown;
+  errors?: unknown;
+};
+
+// Node.js network and DNS error codes
+const NETWORK_ERROR_CODES = new Set([
+  "ENOTFOUND",
+  "EAI_AGAIN",
+  "ECONNREFUSED",
+  "ECONNRESET",
+  "ECONNABORTED",
+  "ETIMEDOUT",
+  "EHOSTUNREACH",
+  "ENETUNREACH",
+  "EPIPE",
+]);
+
+// PostgreSQL database availability error codes
+const DATABASE_ERROR_CODES = new Set([
+  "57P01",
+  "57P02",
+  "57P03",
+  "53300",
+]);
+
+// Inspect direct, wrapped and aggregate errors.
+// Drizzle and database drivers can wrap underlying errors.
+function getErrorCandidates(
+  error: unknown
+): ErrorCandidate[] {
+  const candidates: ErrorCandidate[] = [];
+  const pending: unknown[] = [error];
+  const visited = new Set<unknown>();
+
+  while (pending.length > 0) {
+    const current = pending.pop();
+
+    if (
+      typeof current !== "object" ||
+      current === null ||
+      visited.has(current)
+    ) {
+      continue;
+    }
+
+    visited.add(current);
+
+    const candidate = current as ErrorCandidate;
+
+    candidates.push(candidate);
+
+    if (candidate.cause !== undefined) {
+      pending.push(candidate.cause);
+    }
+
+    if (Array.isArray(candidate.errors)) {
+      pending.push(...candidate.errors);
+    }
+  }
+
+  return candidates;
+}
+
+// Detect temporary database connectivity failures
+function isDatabaseUnavailable(
+  error: unknown
+): boolean {
+  return getErrorCandidates(error).some((candidate) => {
+    if (typeof candidate.code !== "string") {
+      return false;
+    }
+
+    return (
+      NETWORK_ERROR_CODES.has(candidate.code) ||
+      DATABASE_ERROR_CODES.has(candidate.code) ||
+      /^08[0-9A-Z]{3}$/.test(candidate.code)
+    );
+  });
+}
+
 // Find PostgreSQL errors, including errors wrapped by Drizzle
 function getPostgresError(
   error: unknown
 ): PostgresError | null {
-  let current = error;
-  const visited = new Set<unknown>();
-
-  while (
-    typeof current === "object" &&
-    current !== null &&
-    !visited.has(current)
-  ) {
-    visited.add(current);
-
-    const candidate = current as {
-      code?: unknown;
-      constraint?: unknown;
-      cause?: unknown;
-    };
-
+  for (const candidate of getErrorCandidates(error)) {
     if (
       typeof candidate.code === "string" &&
       /^[0-9A-Z]{5}$/.test(candidate.code)
@@ -130,8 +198,6 @@ function getPostgresError(
             : undefined,
       };
     }
-
-    current = candidate.cause;
   }
 
   return null;
@@ -156,6 +222,27 @@ export function handleApiError(error: unknown) {
       "VALIDATION_ERROR",
       "Please correct the invalid fields.",
       formatValidationErrors(error)
+    );
+  }
+
+  // Database connectivity and availability errors
+  if (isDatabaseUnavailable(error)) {
+    const codes = getErrorCandidates(error)
+      .map((candidate) => candidate.code)
+      .filter((code): code is string =>
+        typeof code === "string"
+      );
+
+    // Log error codes without exposing connection credentials.
+    console.warn(
+      "Database temporarily unavailable:",
+      codes.join(", ")
+    );
+
+    return errorResponse(
+      503,
+      "DATABASE_UNAVAILABLE",
+      "The database is temporarily unavailable. Please try again."
     );
   }
 
@@ -245,23 +332,9 @@ export function handleApiError(error: unknown) {
         "One or more provided values are invalid."
       );
     }
-
-    // Database connection problems
-    if (
-      pgError.code.startsWith("08") ||
-      ["57P01", "57P02", "57P03", "53300"].includes(
-        pgError.code
-      )
-    ) {
-      return errorResponse(
-        503,
-        "DATABASE_UNAVAILABLE",
-        "The database is temporarily unavailable. Please try again."
-      );
-    }
   }
 
-  // Log unexpected errors only on the server
+  // Unexpected server errors
   console.error("Unexpected API error:", error);
 
   return errorResponse(

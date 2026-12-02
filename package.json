@@ -11,7 +11,8 @@
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
     "db:seed": "tsx src/db/seed.ts",
-    "test": "tsx --test tests/requests.test.ts"
+    "test": "tsx --test tests/requests.test.ts",
+    "test:unit": "tsx --test tests/errors.test.ts"
   },
   "dependencies": {
     "better-sqlite3": "^12.0.0",
