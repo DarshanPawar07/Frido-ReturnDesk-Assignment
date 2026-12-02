@@ -1,0 +1,447 @@
+{
+  "id": "43ca808f-e26e-441f-b24c-ae84c8cd5cb5",
+  "prevId": "506c9418-3b34-4878-8ff6-dd2f961313d2",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.request_notes": {
+      "name": "request_notes",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "name": "request_notes_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "always"
+          }
+        },
+        "request_id": {
+          "name": "request_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "content": {
+          "name": "content",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "notes_request_created_idx": {
+          "name": "notes_request_created_idx",
+          "columns": [
+            {
+              "expression": "request_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "request_notes_request_id_return_requests_id_fk": {
+          "name": "request_notes_request_id_return_requests_id_fk",
+          "tableFrom": "request_notes",
+          "columnsFrom": [
+            "request_id"
+          ],
+          "tableTo": "return_requests",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "non_empty_note": {
+          "name": "non_empty_note",
+          "value": "length(trim(\"request_notes\".\"content\")) > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.return_requests": {
+      "name": "return_requests",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "reference": {
+          "name": "reference",
+          "type": "varchar(40)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'RD-' ||\n        to_char(now() AT TIME ZONE 'UTC', 'YYYY') ||\n        '-' ||\n        to_char(\n          nextval('return_reference_seq'),\n          'FM9999999999999900000'\n        )"
+        },
+        "customer_name": {
+          "name": "customer_name",
+          "type": "varchar(150)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "customer_email": {
+          "name": "customer_email",
+          "type": "varchar(254)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "customer_phone": {
+          "name": "customer_phone",
+          "type": "varchar(30)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "order_id": {
+          "name": "order_id",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "item_id": {
+          "name": "item_id",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "item_name": {
+          "name": "item_name",
+          "type": "varchar(200)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "quantity": {
+          "name": "quantity",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reason": {
+          "name": "reason",
+          "type": "return_reason",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "request_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'OPEN'"
+        },
+        "resolution": {
+          "name": "resolution",
+          "type": "return_resolution",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "refund_amount": {
+          "name": "refund_amount",
+          "type": "numeric(12, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "unique_live_request": {
+          "name": "unique_live_request",
+          "columns": [
+            {
+              "expression": "order_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "item_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "with": {},
+          "method": "btree",
+          "where": "\"return_requests\".\"status\" NOT IN (\n          'REJECTED', 'COMPLETED'\n        )\n        AND \"return_requests\".\"deleted_at\" IS NULL",
+          "concurrently": false
+        },
+        "requests_created_at_idx": {
+          "name": "requests_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "where": "\"return_requests\".\"deleted_at\" IS NULL",
+          "concurrently": false
+        },
+        "requests_status_idx": {
+          "name": "requests_status_idx",
+          "columns": [
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "where": "\"return_requests\".\"deleted_at\" IS NULL",
+          "concurrently": false
+        },
+        "requests_reason_idx": {
+          "name": "requests_reason_idx",
+          "columns": [
+            {
+              "expression": "reason",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "where": "\"return_requests\".\"deleted_at\" IS NULL",
+          "concurrently": false
+        },
+        "requests_customer_name_idx": {
+          "name": "requests_customer_name_idx",
+          "columns": [
+            {
+              "expression": "customer_name",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "where": "\"return_requests\".\"deleted_at\" IS NULL",
+          "concurrently": false
+        },
+        "requests_order_id_idx": {
+          "name": "requests_order_id_idx",
+          "columns": [
+            {
+              "expression": "order_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "where": "\"return_requests\".\"deleted_at\" IS NULL",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "return_requests_reference_unique": {
+          "name": "return_requests_reference_unique",
+          "columns": [
+            "reference"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "positive_quantity": {
+          "name": "positive_quantity",
+          "value": "\"return_requests\".\"quantity\" > 0"
+        },
+        "non_empty_request_fields": {
+          "name": "non_empty_request_fields",
+          "value": "\n        length(trim(\"return_requests\".\"customer_name\")) > 0\n        AND length(trim(\"return_requests\".\"customer_email\")) > 0\n        AND length(trim(\"return_requests\".\"order_id\")) > 0\n        AND length(trim(\"return_requests\".\"item_id\")) > 0\n        AND length(trim(\"return_requests\".\"item_name\")) > 0\n      "
+        },
+        "normalized_request_identifiers": {
+          "name": "normalized_request_identifiers",
+          "value": "\n        \"return_requests\".\"order_id\" = upper(trim(\"return_requests\".\"order_id\"))\n        AND \"return_requests\".\"item_id\" = upper(trim(\"return_requests\".\"item_id\"))\n      "
+        },
+        "valid_resolution": {
+          "name": "valid_resolution",
+          "value": "(\n        \"return_requests\".\"status\" IN ('APPROVED', 'COMPLETED')\n        AND \"return_requests\".\"resolution\" IS NOT NULL\n      ) OR (\n        \"return_requests\".\"status\" IN (\n          'OPEN', 'IN_REVIEW', 'REJECTED'\n        )\n        AND \"return_requests\".\"resolution\" IS NULL\n      )"
+        },
+        "valid_refund_amount": {
+          "name": "valid_refund_amount",
+          "value": "(\n        \"return_requests\".\"resolution\" IS NOT DISTINCT FROM 'REFUND'\n        AND \"return_requests\".\"refund_amount\" IS NOT NULL\n        AND \"return_requests\".\"refund_amount\" > 0\n        AND \"return_requests\".\"refund_amount\" <> 'NaN'::numeric\n      ) OR (\n        \"return_requests\".\"resolution\" IS DISTINCT FROM 'REFUND'\n        AND \"return_requests\".\"refund_amount\" IS NULL\n      )"
+        },
+        "valid_soft_delete": {
+          "name": "valid_soft_delete",
+          "value": "\"return_requests\".\"deleted_at\" IS NULL\n      OR \"return_requests\".\"status\" IN ('OPEN', 'REJECTED')"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.return_reason": {
+      "name": "return_reason",
+      "schema": "public",
+      "values": [
+        "DAMAGED",
+        "WRONG_ITEM",
+        "SIZE_ISSUE",
+        "NOT_AS_DESCRIBED",
+        "CHANGED_MIND"
+      ]
+    },
+    "public.return_resolution": {
+      "name": "return_resolution",
+      "schema": "public",
+      "values": [
+        "REFUND",
+        "REPLACEMENT",
+        "STORE_CREDIT"
+      ]
+    },
+    "public.request_status": {
+      "name": "request_status",
+      "schema": "public",
+      "values": [
+        "OPEN",
+        "IN_REVIEW",
+        "APPROVED",
+        "REJECTED",
+        "COMPLETED"
+      ]
+    }
+  },
+  "schemas": {},
+  "views": {},
+  "sequences": {
+    "public.return_reference_seq": {
+      "name": "return_reference_seq",
+      "increment": "1",
+      "minValue": "1",
+      "maxValue": "9223372036854775807",
+      "startWith": "1",
+      "cache": "1",
+      "cycle": false,
+      "schema": "public"
+    }
+  },
+  "roles": {},
+  "policies": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

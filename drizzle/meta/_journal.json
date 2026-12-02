@@ -8,6 +8,20 @@
       "when": 1796225102727,
       "tag": "0000_petite_khan",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796225856938,
+      "tag": "0001_free_jimmy_woo",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796226064243,
+      "tag": "0002_search_indexes",
+      "breakpoints": true
     }
   ]
 }
