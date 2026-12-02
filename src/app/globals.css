@@ -1,16 +1,87 @@
 @import "tailwindcss";
 
+@theme {
+  --color-accent: #4f46e5;
+  --color-accent-hover: #4338ca;
+  --color-canvas: #fafaf9;
+}
+
 :root {
   color-scheme: light;
 }
 
-body {
-  margin: 0;
-  background-color: #f8fafc;
-  color: #0f172a;
-  font-family: Arial, Helvetica, sans-serif;
+* {
+  box-sizing: border-box;
 }
 
-button:not(:disabled) {
+body {
+  margin: 0;
+  background: #fafaf9;
+  color: #1c1917;
+  font-family: Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button:not(:disabled),
+select:not(:disabled) {
   cursor: pointer;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+:focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 3px;
+}
+
+::selection {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
+@layer components {
+  .primary-button {
+    @apply inline-flex items-center justify-center gap-2
+      rounded-lg bg-accent px-4 py-2.5 text-sm
+      font-medium text-white hover:bg-accent-hover
+      disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .secondary-button {
+    @apply inline-flex items-center justify-center gap-2
+      rounded-lg border border-stone-200 bg-white
+      px-3 py-2 text-sm font-medium text-stone-700
+      hover:bg-stone-50 disabled:cursor-not-allowed
+      disabled:opacity-40;
+  }
+
+  .form-control {
+    @apply w-full rounded-lg border border-stone-200
+      bg-white px-3 py-2.5 text-sm text-stone-900
+      placeholder:text-stone-400
+      focus:border-accent focus:outline-none
+      focus:ring-2 focus:ring-indigo-100;
+  }
+
+  .surface {
+    @apply rounded-xl border border-stone-200 bg-white
+      shadow-[0_1px_2px_rgba(0,0,0,0.025)];
+  }
 }
