@@ -1,9 +1,9 @@
-import "dotenv/config";
+﻿import "dotenv/config";
 
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
-import { and, eq, inArray } from "drizzle-orm";
-import { sql } from "drizzle-orm";
+import { inArray, sql } from "drizzle-orm";
+
 import { returnRequests, requestNotes } from "./schema";
 
 import {
@@ -266,8 +266,6 @@ async function seed() {
   console.log(`Notes created: ${result.createdNotes}`);
   console.log(`Existing requests skipped: ${result.skippedRequests}`);
 }
-
-import { sql } from "drizzle-orm";
 
 seed()
   .catch((error: unknown) => {
